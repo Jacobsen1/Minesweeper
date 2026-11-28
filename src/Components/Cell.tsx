@@ -10,9 +10,33 @@ interface CellProps {
   cell: Cell
   cellSize: number
   borderSize: number
+  /** The board's single tab stop (roving tabindex). */
+  isActive: boolean
+  /** Stable callbacks from the board, so memoization still works. */
+  onFocusCell: (row: number, col: number) => void
+  onMove: (row: number, col: number) => void
 }
 
-const CellComp = ({ cell, cellSize, borderSize }: CellProps) => {
+const ARROWS: Record<string, [number, number]> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+}
+
+/** Accessible name, e.g. "Row 3, column 5, 2 mines nearby" (1-based positions). */
+const cellLabel = (cell: Cell) => {
+  let state = "hidden"
+  if (cell.isOpened) {
+    const n = cell.neighborMineCount
+    state = cell.hasMine ? "mine" : n === 0 ? "empty" : `${n} ${n === 1 ? "mine" : "mines"} nearby`
+  } else if (cell.hasFlag) {
+    state = "flagged"
+  }
+  return `Row ${cell.row + 1}, column ${cell.col + 1}, ${state}`
+}
+
+const CellComp = ({ cell, cellSize, borderSize, isActive, onFocusCell, onMove }: CellProps) => {
   const dispatch = useAppDispatch()
   // Game state is only needed inside the handlers, so read it on demand instead of
   // subscribing every cell to the store.
@@ -21,12 +45,37 @@ const CellComp = ({ cell, cellSize, borderSize }: CellProps) => {
 
   const pos = { i: cell.row, j: cell.col }
   const pressed = cell.isOpened || cell.isDown
+  const open = () => {
+    if (isRunning()) dispatch(leftClick(pos))
+  }
+  const flag = () => {
+    if (isRunning()) dispatch(toggleFlag(pos))
+  }
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    // Leave browser shortcuts such as Ctrl+F alone.
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    const arrow = ARROWS[e.key]
+    if (arrow) {
+      onMove(cell.row + arrow[0], cell.col + arrow[1])
+    } else if (e.key === "Enter" || e.key === " ") {
+      open()
+    } else if (e.key === "f" || e.key === "F") {
+      flag()
+    } else {
+      return
+    }
+    // Keep arrows and Space from scrolling the page.
+    e.preventDefault()
+  }
   const setDown = (isDown: boolean) => (e: React.MouseEvent) => {
     if (e.button === 0 && isRunning()) dispatch(setIsDown({ ...pos, isDown }))
   }
 
   return (
     <div
+      role="gridcell"
+      aria-label={cellLabel(cell)}
+      tabIndex={isActive ? 0 : -1}
       data-testid={`cell-${cell.row}-${cell.col}`}
       data-opened={cell.isOpened}
       data-flagged={cell.hasFlag}
@@ -55,11 +104,11 @@ const CellComp = ({ cell, cellSize, borderSize }: CellProps) => {
       }}
       onContextMenu={(e) => {
         e.preventDefault()
-        if (isRunning()) dispatch(toggleFlag(pos))
+        flag()
       }}
-      onClick={() => {
-        if (isRunning()) dispatch(leftClick(pos))
-      }}
+      onClick={open}
+      onKeyDown={onKeyDown}
+      onFocus={() => onFocusCell(cell.row, cell.col)}
       onMouseDown={setDown(true)}
       onMouseUp={setDown(false)}
       // Releasing only does something for pressed or opened (non-flagged) cells.

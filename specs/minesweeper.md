@@ -35,3 +35,15 @@ Board: 10 x 10 with the 15 mines in row 0 and row 1, columns 0–4.
 
 1. **left click does not open a flagged empty cell** – a flagged cell with no neighbouring mines stays closed and flagged.
 2. **timer restarts when a new game is started from the menu** – MENU → PLAY starts the timer from 00:00 again.
+
+## 5. Keyboard and accessibility (`tests/keyboard.spec.ts`)
+
+Board: the same 10 x 10 mines, placed with `placeMines()` before the game is started from the keyboard.
+
+1. **whole game with the keyboard** – Tab/Enter through the start menu, arrows move focus (clamped at the edges), Enter opens, F flags every mine, the win popup focuses "Username" and Enter submits.
+2. **F toggles a flag** – Enter and Space do not open a flagged cell.
+3. **Space opens a cell** – flood fill works and the page does not scroll.
+4. **losing** – the popup focuses its button, Escape closes it and focus returns to the cell.
+5. **visible focus** and **one tab stop** for the board (roving tabindex).
+6. **highscores** – the back button gets focus, going back focuses HIGHSCORES.
+7. **accessible names** – grid/row/gridcell roles, names like "Row 3, column 1, 2 mines nearby".

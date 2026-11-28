@@ -76,12 +76,27 @@ export const PopupMenu = () => {
   }
 
   return (
-    <Modal isOpen={menuIsOpen} style={customStyles} onRequestClose={() => dispatch(toggleMenu())}>
+    <Modal
+      isOpen={menuIsOpen}
+      style={customStyles}
+      contentLabel={won ? "You Win!" : "You Lost"}
+      onRequestClose={() => dispatch(toggleMenu())}
+    >
       <Card style={{ width: "100%", height: "100%", textAlign: "center" }}>
         <CardContent>
           <Typography variant="h2">{won ? "You Win!" : "You Lost"}</Typography>
         </CardContent>
-        <Stack direction="column" sx={{ justifyContent: "center", alignItems: "center" }}>
+        {/* A form so Enter in the username field submits. */}
+        <Stack
+          component="form"
+          noValidate
+          direction="column"
+          sx={{ justifyContent: "center", alignItems: "center" }}
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+        >
           {won ? <SentimentVerySatisfiedIcon style={iconStyle} /> : <SentimentVeryDissatisfiedIcon style={iconStyle} />}
           {won && (
             <TextField
@@ -96,7 +111,8 @@ export const PopupMenu = () => {
             />
           )}
 
-          <ListItemButton sx={submitButtonSx} onClick={submit}>
+          {/* Without the username field, focus the button so the popup is usable from the keyboard. */}
+          <ListItemButton sx={submitButtonSx} onClick={submit} autoFocus={!won}>
             <ListItemText primary="SUBMIT" />
           </ListItemButton>
         </Stack>
