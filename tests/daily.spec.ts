@@ -77,7 +77,7 @@ test("a daily shows a badge with its date; a normal game does not", async ({ pag
 })
 
 test("a daily win is saved with the daily variant and listed apart from the normal scores", async ({ page }) => {
-  test.slow() // two games, each opened until a mine goes off
+  test.slow() // one game lost to see the mines, then won
   await openDaily(page, DAILY)
   await startBoard(page, "10 x 10")
   const mines = await loseAndReadMines(page)

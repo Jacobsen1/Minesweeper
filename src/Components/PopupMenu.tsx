@@ -8,6 +8,7 @@ import { useHighscore } from "../hub/HighscoreContext"
 import {
   restartGame,
   selectBoardSize,
+  selectDaily,
   selectGameState,
   selectMenuIsOpen,
   selectMinutes,
@@ -71,7 +72,7 @@ export const PopupMenu = () => {
     newHighscore(highscores, {
       name: username,
       seconds: selectMinutes(state) * 60 + selectSeconds(state),
-      variant: scoreVariant(selectBoardSize(state), state.daily),
+      variant: scoreVariant(selectBoardSize(state), selectDaily(state)),
     })
       .then(() => {
         dispatch(restartGame())
