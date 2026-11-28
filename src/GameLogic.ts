@@ -44,9 +44,10 @@ export const NUMBER_COLORS = ["", "blue", "green", "red", "darkblue", "brown", "
 
 const MINE = -100
 
-export const initBoard = (numRows: number, numCols: number, numBombs: number): Cell[][] => {
+/** `random` places the mines: Math.random, or a seeded PRNG in the daily challenge. */
+export const initBoard = (numRows: number, numCols: number, numBombs: number, random = Math.random): Cell[][] => {
   const values = Array.from({ length: numRows }, () => Array<number>(numCols).fill(0))
-  addBombs(values, numBombs)
+  addBombs(values, numBombs, random)
 
   return values.map((rowValues, row) =>
     rowValues.map((neighborMineCount, col) => ({
@@ -76,13 +77,13 @@ const neighborCoords = (numRows: number, numCols: number, i: number, j: number) 
   return coords
 }
 
-const addBombs = (arr: number[][], numBombs: number) => {
+const addBombs = (arr: number[][], numBombs: number, random: () => number) => {
   const numRows = arr.length
   const numCols = arr[0].length
   while (numBombs > 0) {
     // Draw row, then column; tests rely on this Math.random call order.
-    const i = Math.floor(Math.random() * numRows)
-    const j = Math.floor(Math.random() * numCols)
+    const i = Math.floor(random() * numRows)
+    const j = Math.floor(random() * numCols)
     if (arr[i][j] < 0) continue
 
     arr[i][j] = MINE

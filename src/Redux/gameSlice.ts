@@ -8,6 +8,7 @@ import {
   getBoardGeometry,
   initBoard,
 } from "../GameLogic"
+import { mulberry32, type Daily } from "../daily"
 
 /**
  * - startup   - in the start menu
@@ -26,6 +27,8 @@ export type GameState = {
   boardSize: BoardSize | -1
   /** While on, clicking or tapping a cell toggles its flag instead of opening it. */
   flagMode: boolean
+  /** The hub's daily challenge: the mines come from its seed (and the board size). */
+  daily: Daily | null
 }
 
 type CellPosition = { i: number; j: number }
@@ -38,12 +41,14 @@ const initialState: GameState = {
   menuIsOpen: false,
   boardSize: -1,
   flagMode: false,
+  daily: null,
 }
 
 /** Deal a fresh board for the current board size and reset the timer and popup. */
 const newBoard = (state: GameState) => {
   const { numRows, numCols, numBombs } = getBoardGeometry(state.boardSize as BoardSize)
-  state.cells = initBoard(numRows, numCols, numBombs)
+  const random = state.daily ? mulberry32(state.daily.seed + state.boardSize) : Math.random
+  state.cells = initBoard(numRows, numCols, numBombs, random)
   state.bombsLeft = numBombs
   state.elapsedSeconds = 0
   state.menuIsOpen = false
@@ -138,6 +143,14 @@ const gameSlice = createSlice({
     toggleFlagMode(state) {
       state.flagMode = !state.flagMode
     },
+
+    /** Plays the given daily, or normal games without one; back to the start menu when that changes. */
+    setDaily(state, { payload }: PayloadAction<Daily | null>) {
+      if (payload?.date === state.daily?.date && payload?.seed === state.daily?.seed) return
+      state.daily = payload
+      state.gameState = "startup"
+      state.menuIsOpen = false
+    },
   },
 })
 
@@ -152,6 +165,7 @@ export const {
   setGameState,
   setBoardSize,
   toggleFlagMode,
+  setDaily,
 } = gameSlice.actions
 
 export const gameReducer = gameSlice.reducer
@@ -164,3 +178,4 @@ export const selectCells = (state: GameState) => state.cells
 export const selectMenuIsOpen = (state: GameState) => state.menuIsOpen
 export const selectBoardSize = (state: GameState) => state.boardSize
 export const selectFlagMode = (state: GameState) => state.flagMode
+export const selectDaily = (state: GameState) => state.daily

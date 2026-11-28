@@ -15,6 +15,7 @@ import {
   toggleMenu,
 } from "../Redux/gameSlice"
 import { useAppDispatch, useAppSelector, useAppStore } from "../Redux/store"
+import { scoreVariant } from "../daily"
 import { blueButtonSx, titleSx } from "./styles"
 Modal.setAppElement("#root")
 
@@ -70,7 +71,7 @@ export const PopupMenu = () => {
     newHighscore(highscores, {
       name: username,
       seconds: selectMinutes(state) * 60 + selectSeconds(state),
-      gametype: selectBoardSize(state),
+      variant: scoreVariant(selectBoardSize(state), state.daily),
     })
       .then(() => {
         dispatch(restartGame())

@@ -8,19 +8,17 @@ export type Highscore = {
   name: string
   /** Time as mm:ss. */
   score: string
-  gametype: number
 }
 
 const toHighscore = (s: Score): Highscore => ({
   name: s.name,
   score: formatTime(Math.floor(s.value / 60), s.value % 60),
-  gametype: Number(s.variant),
 })
 
-/** Highscores for one board size, fastest first. */
-export const getHighscores = async (store: HighscoreStore, gametype: number): Promise<Highscore[]> => {
+/** Highscores for one variant (see scoreVariant: a board size, or a daily on it), fastest first. */
+export const getHighscores = async (store: HighscoreStore, variant: string): Promise<Highscore[]> => {
   try {
-    const scores = await store.list(GAME_ID, String(gametype))
+    const scores = await store.list(GAME_ID, variant)
     return [...scores].sort((a, b) => a.value - b.value).map(toHighscore)
   } catch (err) {
     console.error(err)
@@ -28,9 +26,8 @@ export const getHighscores = async (store: HighscoreStore, gametype: number): Pr
   }
 }
 
-/** Stores a winning time (in seconds) for a board size. */
+/** Stores a winning time (in seconds) for a variant (see scoreVariant). */
 export const newHighscore = (
   store: HighscoreStore,
-  { name, seconds, gametype }: { name: string; seconds: number; gametype: number },
-): Promise<void> =>
-  store.add(GAME_ID, { name, value: seconds, variant: String(gametype), date: new Date().toISOString() })
+  { name, seconds, variant }: { name: string; seconds: number; variant: string },
+): Promise<void> => store.add(GAME_ID, { name, value: seconds, variant, date: new Date().toISOString() })
