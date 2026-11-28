@@ -51,21 +51,27 @@ const CellComp = ({ cell, cellSize, borderSize, isActive, onFocusCell, onMove }:
   const flag = () => {
     if (isRunning()) dispatch(toggleFlag(pos))
   }
+  // Leave browser shortcuts such as Ctrl+F alone.
+  const hasModifier = (e: React.KeyboardEvent) => e.ctrlKey || e.metaKey || e.altKey
   const onKeyDown = (e: React.KeyboardEvent) => {
-    // Leave browser shortcuts such as Ctrl+F alone.
-    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (hasModifier(e)) return
     const arrow = ARROWS[e.key]
     if (arrow) {
       onMove(cell.row + arrow[0], cell.col + arrow[1])
-    } else if (e.key === "Enter" || e.key === " ") {
+    } else if (e.key === "Enter") {
       open()
     } else if (e.key === "f" || e.key === "F") {
       flag()
-    } else {
+    } else if (e.key !== " ") {
       return
     }
     // Keep arrows and Space from scrolling the page.
     e.preventDefault()
+  }
+  // Space opens on keyup, like a native button: opening on keydown can show the lose
+  // popup, whose focused button would then receive the keyup as a click.
+  const onKeyUp = (e: React.KeyboardEvent) => {
+    if (e.key === " " && !hasModifier(e)) open()
   }
   const setDown = (isDown: boolean) => (e: React.MouseEvent) => {
     if (e.button === 0 && isRunning()) dispatch(setIsDown({ ...pos, isDown }))
@@ -108,6 +114,7 @@ const CellComp = ({ cell, cellSize, borderSize, isActive, onFocusCell, onMove }:
       }}
       onClick={open}
       onKeyDown={onKeyDown}
+      onKeyUp={onKeyUp}
       onFocus={() => onFocusCell(cell.row, cell.col)}
       onMouseDown={setDown(true)}
       onMouseUp={setDown(false)}
