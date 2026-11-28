@@ -1,6 +1,8 @@
 import { type Page } from "@playwright/test"
 import { test, expect, cell, placeMines, startGame, storedScores, TOP_ROWS_MINES } from "./fixtures"
 
+const LENGTH_ERROR = "Length must be between 0 and 16"
+
 /** The board cell that currently has keyboard focus, by its accessible name. */
 const focusedCell = (page: Page, name: string) => expect(page.getByRole("gridcell", { name, exact: true })).toBeFocused()
 
@@ -150,6 +152,50 @@ test.describe("Keyboard play", () => {
     await press(page, "Enter")
     await expect(page.getByRole("heading", { name: "Minesweeper" })).toBeVisible()
     await expect(page.getByRole("button", { name: "HIGHSCORES" })).toBeFocused()
+  })
+})
+
+test.describe("Keyboard regressions", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/")
+  })
+
+  /** Close the lose popup, restart with the same mines and win by right-clicking every mine. */
+  async function restartAndWin(page: Page) {
+    await press(page, "Escape")
+    await placeMines(page, "10 x 10", TOP_ROWS_MINES)
+    await page.getByRole("button", { name: "RESTART" }).click()
+    for (const [r, c] of TOP_ROWS_MINES) await cell(page, r, c).click({ button: "right" })
+    const dialog = page.getByRole("dialog", { name: "You Win!" })
+    await expect(dialog).toBeVisible({ timeout: 5_000 })
+    return dialog
+  }
+
+  test("Space on a mine does not also press the lose popup's button", async ({ page }) => {
+    await startKeyboardGame(page)
+    await press(page, " ")
+    const lost = page.getByRole("dialog", { name: "You Lost" })
+    await expect(lost.getByRole("button", { name: "SUBMIT" })).toBeFocused()
+
+    const won = await restartAndWin(page)
+    await expect(won.getByText(LENGTH_ERROR)).toHaveCount(0)
+  })
+
+  test("SUBMIT in the lose popup leaves no username error for the next win", async ({ page }) => {
+    await startGame(page, "10 x 10", TOP_ROWS_MINES)
+    await cell(page, 0, 0).click()
+    await page.getByRole("dialog", { name: "You Lost" }).getByRole("button", { name: "SUBMIT" }).click()
+
+    const won = await restartAndWin(page)
+    await expect(won.getByText(LENGTH_ERROR)).toHaveCount(0)
+  })
+
+  test("the focused popup button has a visible focus indicator", async ({ page }) => {
+    await startKeyboardGame(page)
+    await press(page, "Enter")
+    const submit = page.getByRole("dialog", { name: "You Lost" }).getByRole("button", { name: "SUBMIT" })
+    await expect(submit).toBeFocused()
+    await expect(submit).not.toHaveCSS("outline-style", "none")
   })
 })
 
