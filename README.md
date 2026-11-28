@@ -56,3 +56,13 @@ Highscores are stored through a `HighscoreStore` (`src/hub/contract.ts`): in the
 hub the hub's store is used, standalone they go to `localStorage`
 (`game-hub:highscore:minesweeper`). The Express/MySQL server in `src/server` is
 kept for later but is no longer used by the app.
+
+### Daily challenge
+
+When the hub starts the game from "Dagens utfordring" it passes `ctx.daily`
+(`{ date, seed }`, hub SDK 0.3.0; read in `src/daily.ts` since the game pins
+SDK 0.1.0). The mines then come from `mulberry32(seed + board size)` instead
+of Math.random, so everyone gets the same boards that day; RESTART replays the
+daily. A "Daily <date>" badge shows, and scores are saved and listed with the
+variant `daily-<date>:<board size>`. Tests inject a daily as
+`window.__gameHubDaily`.

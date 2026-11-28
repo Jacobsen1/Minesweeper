@@ -4,8 +4,9 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import { getHighscores, Highscore } from "../api"
 import { useHighscore } from "../hub/HighscoreContext"
 import { BoardSize } from "../GameLogic"
-import { setBoardSize, setGameState } from "../Redux/gameSlice"
-import { useAppDispatch } from "../Redux/store"
+import { selectDaily, setBoardSize, setGameState } from "../Redux/gameSlice"
+import { useAppDispatch, useAppSelector } from "../Redux/store"
+import { scoreVariant } from "../daily"
 import { HighscoreList } from "./HighscoreList"
 import { CollapseMenu } from "./CollapseMenu"
 import { blueButtonSx, titleSx } from "./styles"
@@ -27,12 +28,14 @@ export const StartMenu = () => {
   const store = useHighscore()
   const [highscore, setHighscore] = useState<Highscore[]>([])
   const [highscoreType, setHighscoreType] = useState<BoardSize | 0>(0)
+  // In a daily the lists show the daily's scores.
+  const daily = useAppSelector(selectDaily)
 
   useEffect(() => {
     if (highscoreType > 0) {
-      getHighscores(store, highscoreType).then(setHighscore)
+      getHighscores(store, scoreVariant(highscoreType, daily)).then(setHighscore)
     }
-  }, [store, highscoreType])
+  }, [store, highscoreType, daily])
 
   const onSelect = (menu: SubMenu) => (boardSize: BoardSize) => {
     if (menu === "play") {
