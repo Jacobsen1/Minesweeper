@@ -1,47 +1,56 @@
 import { test as base, expect, type Page } from "@playwright/test"
-import type { Highscore } from "../src/api"
+import type { Score } from "../src/hub/contract"
 import { BOARD_SIZES, getBoardGeometry } from "../src/GameLogic"
 
-export const API_URL = "http://localhost:3001"
+/** localStorage key the game (and the game hub) keeps Minesweeper highscores under. */
+export const HIGHSCORE_KEY = "game-hub:highscore:minesweeper"
 
 export type BoardLabel = "16 x 30" | "16 x 16" | "10 x 10"
 
 /** Rows, columns and mine count for a board, taken from the app's own board table. */
 export const boardGeometry = (label: BoardLabel) => getBoardGeometry(BOARD_SIZES.find((b) => b.label === label)!.id)
 
+const at = "2026-11-28T12:00:00.000Z"
+
 type Fixtures = {
-  /** In-memory store backing the mocked highscore API. */
-  highscores: Highscore[]
-  /** Request bodies POSTed to /new_highscore. */
-  submittedHighscores: Highscore[]
+  /**
+   * Highscores stored in localStorage before the page loads (value = seconds,
+   * variant = board size id). Wrapped in an object because Playwright reads a
+   * two-item array option as [value, options].
+   */
+  seed: { highscores: Score[] }
 }
 
 export const test = base.extend<Fixtures>({
-  highscores: async ({}, use) => {
-    await use([
-      { name: "alice", score: "01:23", gametype: 3 },
-      { name: "bob", score: "02:05", gametype: 3 },
-      { name: "carol", score: "10:00", gametype: 1 },
-    ])
-  },
-  submittedHighscores: async ({}, use) => {
-    await use([])
-  },
-  page: async ({ page, highscores, submittedHighscores }, use) => {
-    // The real API needs MySQL; mock it so the UI tests are self-contained.
-    await page.route(`${API_URL}/highscore**`, async (route) => {
-      const gametype = Number(new URL(route.request().url()).searchParams.get("gametype"))
-      await route.fulfill({ json: highscores.filter((h) => h.gametype === gametype) })
-    })
-    await page.route(`${API_URL}/new_highscore`, async (route) => {
-      const body = route.request().postDataJSON() as Highscore
-      submittedHighscores.push(body)
-      highscores.push(body)
-      await route.fulfill({ json: { affectedRows: 1 } })
-    })
+  // An option, so a test can override it with test.use({ seed: { highscores: [...] } }).
+  seed: [
+    {
+      highscores: [
+        { name: "alice", value: 83, variant: "3", date: at },
+        { name: "bob", value: 125, variant: "3", date: at },
+        { name: "carol", value: 600, variant: "1", date: at },
+      ],
+    },
+    { option: true },
+  ],
+  page: async ({ page, seed }, use) => {
+    // Seed once per test (not on every reload), so scores added during a test persist.
+    await page.addInitScript(
+      ({ key, scores }) => {
+        if (!sessionStorage.getItem("seeded")) {
+          localStorage.setItem(key, JSON.stringify(scores))
+          sessionStorage.setItem("seeded", "1")
+        }
+      },
+      { key: HIGHSCORE_KEY, scores: seed.highscores },
+    )
     await use(page)
   },
 })
+
+/** Highscores currently stored by the game. */
+export const storedScores = (page: Page): Promise<Score[]> =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "[]"), HIGHSCORE_KEY)
 
 export { expect }
 

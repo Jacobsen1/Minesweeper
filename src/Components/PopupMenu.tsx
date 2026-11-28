@@ -4,7 +4,7 @@ import SentimentVeryDissatisfiedIcon from "@mui/icons-material/SentimentVeryDiss
 import SentimentVerySatisfiedIcon from "@mui/icons-material/SentimentVerySatisfied"
 import Modal from "react-modal"
 import { newHighscore } from "../api"
-import { formatTime } from "../GameLogic"
+import { useHighscore } from "../hub/HighscoreContext"
 import {
   restartGame,
   selectBoardSize,
@@ -47,6 +47,7 @@ const submitButtonSx = {
 export const PopupMenu = () => {
   const dispatch = useAppDispatch()
   const store = useAppStore()
+  const highscores = useHighscore()
   const menuIsOpen = useAppSelector(selectMenuIsOpen)
   const won = useAppSelector(selectGameState) === "won"
   const [username, setUsername] = useState("")
@@ -59,22 +60,18 @@ export const PopupMenu = () => {
     }
     // Read the time when submitting instead of re-rendering the popup on every tick.
     const state = store.getState()
-    newHighscore({
+    newHighscore(highscores, {
       name: username,
-      score: formatTime(selectMinutes(state), selectSeconds(state)),
+      seconds: selectMinutes(state) * 60 + selectSeconds(state),
       gametype: selectBoardSize(state),
     })
-      .then((response) => {
-        if (response.Status === 200) {
-          dispatch(restartGame())
-          setHelperText("")
-          setUsername("")
-        } else {
-          console.error(response.Status, response.Text)
-        }
+      .then(() => {
+        dispatch(restartGame())
+        setHelperText("")
+        setUsername("")
       })
-      .catch((error) => {
-        console.log(error)
+      .catch((error: unknown) => {
+        console.error(error)
       })
   }
 

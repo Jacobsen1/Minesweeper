@@ -1,4 +1,4 @@
-import { test, expect, cells, openMenu, winGame, API_URL } from "./fixtures"
+import { test, expect, cells, openMenu, winGame, storedScores, HIGHSCORE_KEY } from "./fixtures"
 
 test.describe("Highscores", () => {
   test.beforeEach(async ({ page }) => {
@@ -20,32 +20,56 @@ test.describe("Highscores", () => {
     await expect(page.getByRole("heading", { name: "Minesweeper" })).toBeVisible()
   })
 
-  test("shows an empty list when the API is unavailable", async ({ page }) => {
-    await page.unroute(`${API_URL}/highscore**`)
-    await page.route(`${API_URL}/highscore**`, (route) => route.abort())
+  test.describe("fastest first", () => {
+    test.use({
+      seed: {
+        highscores: [
+          { name: "slow", value: 300, variant: "3", date: "2026-11-28T12:00:00.000Z" },
+          { name: "fast", value: 30, variant: "3", date: "2026-11-28T12:00:00.000Z" },
+        ],
+      },
+    })
+
+    test("lists the fastest time first", async ({ page }) => {
+      await openMenu(page, "HIGHSCORES")
+      await page.getByRole("button", { name: "10 x 10" }).click()
+      const rows = page.getByTestId("highscore-row")
+      await expect(rows.nth(0)).toContainText("fast")
+      await expect(rows.nth(0)).toContainText("00:30")
+      await expect(rows.nth(1)).toContainText("slow")
+    })
+  })
+
+  test("corrupt highscore storage shows empty list", async ({ page }) => {
+    const errors: string[] = []
+    page.on("pageerror", (e) => errors.push(e.message))
+    await page.evaluate((key) => localStorage.setItem(key, "{not json"), HIGHSCORE_KEY)
 
     await openMenu(page, "HIGHSCORES")
     await page.getByRole("button", { name: "16 x 16" }).click()
     await expect(page.getByRole("heading", { name: "Highscores" })).toBeVisible()
     await expect(page.getByTestId("highscore-row")).toHaveCount(0)
+    expect(errors).toEqual([])
   })
 
-  test("rejects an empty username after winning", async ({ page, submittedHighscores }) => {
+  test("rejects an empty username after winning", async ({ page }) => {
     const dialog = await winGame(page)
     await dialog.getByRole("button", { name: "SUBMIT" }).click()
     await expect(dialog.getByText("Length must be between 0 and 16")).toBeVisible()
-    expect(submittedHighscores).toHaveLength(0)
+    expect(await storedScores(page)).toHaveLength(3)
   })
 
-  test("submits a highscore after winning and starts a new game", async ({ page, submittedHighscores }) => {
+  test("submits a highscore after winning and starts a new game", async ({ page }) => {
     const dialog = await winGame(page)
     await dialog.getByLabel("Username").fill("tester")
     await dialog.getByRole("button", { name: "SUBMIT" }).click()
 
     await expect(dialog).toHaveCount(0)
-    expect(submittedHighscores).toHaveLength(1)
-    expect(submittedHighscores[0]).toMatchObject({ name: "tester", gametype: 3 })
-    expect(submittedHighscores[0].score).toMatch(/^\d{2}:\d{2}$/)
+    const added = (await storedScores(page)).filter((s) => s.name === "tester")
+    expect(added).toHaveLength(1)
+    expect(added[0]).toMatchObject({ name: "tester", variant: "3" })
+    expect(added[0].value).toBeGreaterThanOrEqual(0)
+    expect(Number.isNaN(Date.parse(added[0].date))).toBe(false)
 
     // A fresh game is running.
     await expect(page.getByTestId("bombs-left")).toHaveText("Bombs left: 15")

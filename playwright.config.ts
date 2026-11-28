@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-const PORT = 3000
+const PORT = 5002
 const isCI = !!process.env.CI
 const viewport = { width: 1600, height: 1000 }
 

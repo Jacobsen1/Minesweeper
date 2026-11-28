@@ -2,6 +2,7 @@ import { Card, CardContent, Divider, IconButton, List, Stack, ListItemButton, Li
 import { Fragment, useEffect, useState } from "react"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import { getHighscores, Highscore } from "../api"
+import { useHighscore } from "../hub/HighscoreContext"
 import { BoardSize } from "../GameLogic"
 import { setBoardSize, setGameState } from "../Redux/gameSlice"
 import { useAppDispatch } from "../Redux/store"
@@ -21,14 +22,15 @@ export const StartMenu = () => {
   const [openMenu, setOpenMenu] = useState<SubMenu | null>(null)
   const [showHighscore, setShowHighscore] = useState(false)
 
+  const store = useHighscore()
   const [highscore, setHighscore] = useState<Highscore[]>([])
   const [highscoreType, setHighscoreType] = useState<BoardSize | 0>(0)
 
   useEffect(() => {
     if (highscoreType > 0) {
-      getHighscores(highscoreType).then(setHighscore)
+      getHighscores(store, highscoreType).then(setHighscore)
     }
-  }, [highscoreType])
+  }, [store, highscoreType])
 
   const onSelect = (menu: SubMenu) => (boardSize: BoardSize) => {
     if (menu === "play") {

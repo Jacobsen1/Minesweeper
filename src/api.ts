@@ -1,29 +1,36 @@
-import axios from "axios"
+import { formatTime } from "./GameLogic"
+import type { HighscoreStore, Score } from "./hub/contract"
+
+/** Highscores are stored under this game id in the HighscoreStore. */
+export const GAME_ID = "minesweeper"
 
 export type Highscore = {
   name: string
+  /** Time as mm:ss. */
   score: string
   gametype: number
 }
 
-const instance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:3001",
+const toHighscore = (s: Score): Highscore => ({
+  name: s.name,
+  score: formatTime(Math.floor(s.value / 60), s.value % 60),
+  gametype: Number(s.variant),
 })
 
-export const getHighscores = (gametype: number): Promise<Highscore[]> =>
-  instance
-    .get<Highscore[]>("highscore", { params: { gametype } })
-    .then((response) => response.data)
-    .catch((err) => {
-      console.log(err)
-      return []
-    })
+/** Highscores for one board size, fastest first. */
+export const getHighscores = async (store: HighscoreStore, gametype: number): Promise<Highscore[]> => {
+  try {
+    const scores = await store.list(GAME_ID, String(gametype))
+    return [...scores].sort((a, b) => a.value - b.value).map(toHighscore)
+  } catch (err) {
+    console.error(err)
+    return []
+  }
+}
 
-export const newHighscore = (highscore: Highscore): Promise<{ Status: number; Text: string }> =>
-  instance
-    .post("new_highscore", highscore)
-    .then((response) => ({ Status: response.status, Text: response.statusText }))
-    .catch((err) => ({
-      Status: err.response?.status ?? 0,
-      Text: err.response?.statusText ?? err.message,
-    }))
+/** Stores a winning time (in seconds) for a board size. */
+export const newHighscore = (
+  store: HighscoreStore,
+  { name, seconds, gametype }: { name: string; seconds: number; gametype: number },
+): Promise<void> =>
+  store.add(GAME_ID, { name, value: seconds, variant: String(gametype), date: new Date().toISOString() })
