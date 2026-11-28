@@ -2,7 +2,7 @@ import "./index.css"
 
 import { Provider } from "react-redux"
 import App from "./App"
-import type { GameContext } from "./hub/contract"
+import type { GameContext } from "@jacobsen1/game-hub-sdk"
 import { HighscoreProvider } from "./hub/HighscoreContext"
 import { store } from "./Redux/store"
 

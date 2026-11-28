@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from "@playwright/test"
-import type { Score } from "../src/hub/contract"
+import type { Score } from "@jacobsen1/game-hub-sdk"
 import { BOARD_SIZES, getBoardGeometry } from "../src/GameLogic"
 
 /** localStorage key the game (and the game hub) keeps Minesweeper highscores under. */

@@ -1,15 +1,7 @@
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import { federation } from "@module-federation/vite"
-
-// Shared as singletons with the game hub, so the hub and the game use one React.
-const shared = {
-  react: { singleton: true },
-  "react-dom": { singleton: true },
-  "@mui/material": { singleton: true },
-  "@emotion/react": { singleton: true },
-  "@emotion/styled": { singleton: true },
-}
+import { sharedSingletons } from "@jacobsen1/game-hub-sdk/federation"
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -20,7 +12,8 @@ export default defineConfig({
       name: "minesweeper",
       filename: "remoteEntry.js",
       exposes: { "./mount": "./src/mount.tsx" },
-      shared,
+      // Shared as singletons with the game hub, so the hub and the game use one React.
+      shared: sharedSingletons,
       dts: false,
     }),
   ],
