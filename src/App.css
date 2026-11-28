@@ -8,9 +8,10 @@
   /*background-color: #c7c7c7; */
 }
 
-/* Visible keyboard focus for board cells and the MUI menu buttons. */
+/* Visible keyboard focus for board cells and the MUI buttons, also in the popup. */
 .game-minesweeper [role="gridcell"]:focus-visible,
-.game-minesweeper .Mui-focusVisible {
+.game-minesweeper .Mui-focusVisible,
+.game-minesweeper-modal .Mui-focusVisible {
   outline: 3px solid #0d47a1;
   outline-offset: -3px;
 }

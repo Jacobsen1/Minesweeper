@@ -84,6 +84,8 @@ export const PopupMenu = () => {
       isOpen={menuIsOpen}
       style={customStyles}
       contentLabel={title}
+      // The popup is portalled outside .game-minesweeper; this class scopes its CSS.
+      portalClassName="ReactModalPortal game-minesweeper-modal"
       onRequestClose={() => dispatch(toggleMenu())}
     >
       <Card style={{ width: "100%", height: "100%", textAlign: "center" }}>
