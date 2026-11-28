@@ -123,3 +123,29 @@ test("a malformed ctx.daily is ignored", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Minesweeper" })).toBeVisible()
   await expect(page.getByTestId("daily-badge")).toHaveCount(0)
 })
+
+const PHONE = { width: 390, height: 844 }
+const BADGE_CASES = [
+  { label: "10 x 10", viewport: undefined },
+  { label: "16 x 30", viewport: undefined },
+  { label: "10 x 10", viewport: PHONE },
+  { label: "16 x 16", viewport: PHONE },
+] as const
+
+for (const { label, viewport } of BADGE_CASES) {
+  test(`the daily badge covers no cell of a ${label} board${viewport ? " on a phone" : ""}`, async ({ page }) => {
+    if (viewport) await page.setViewportSize(viewport)
+    await openDaily(page, DAILY)
+    await startBoard(page, label)
+    const badge = (await page.getByTestId("daily-badge").boundingBox())!
+    const overlapping = await cells(page).evaluateAll(
+      (els, b) =>
+        els.filter((el) => {
+          const r = el.getBoundingClientRect()
+          return r.left < b.x + b.width && b.x < r.right && r.top < b.y + b.height && b.y < r.bottom
+        }).length,
+      badge,
+    )
+    expect(overlapping).toBe(0)
+  })
+}
