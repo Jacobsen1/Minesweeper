@@ -8,7 +8,9 @@ export type Daily = { date: string; seed: number }
 
 export function readDaily(ctx: GameContext): Daily | undefined {
   const daily = (ctx as { daily?: Partial<Daily> }).daily
-  return typeof daily?.date === "string" && Number.isInteger(daily.seed) ? (daily as Daily) : undefined
+  return typeof daily?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.date) && Number.isInteger(daily.seed)
+    ? (daily as Daily)
+    : undefined
 }
 
 /** The score variant for a board size: its id, or `daily-<date>:<id>` in a daily, as the hub lists it. */
