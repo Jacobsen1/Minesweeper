@@ -55,10 +55,13 @@ export const StartMenu = () => {
       }}
     >
       <Card
+        data-testid="start-menu"
         sx={{
-          width: "30vw",
-          height: "50vh",
-          padding: "20px  ",
+          // 30vw on desktop, at least 360 px, but never wider than a phone screen.
+          width: "max(30vw, min(360px, 100% - 32px))",
+          boxSizing: "border-box",
+          minHeight: "50vh",
+          padding: { xs: "8px", sm: "20px" },
           backgroundColor: "#e3e3e3",
           position: "relative",
         }}
@@ -75,7 +78,11 @@ export const StartMenu = () => {
         )}
         <CardContent>
           <Stack direction="column" sx={{ justifyContent: "center", alignItems: "center" }}>
-            <Typography variant="h2" style={{ marginBottom: "10px", marginTop: "-10px" }}>
+            <Typography
+              variant="h2"
+              sx={{ fontSize: { xs: "2.5rem", sm: undefined } }}
+              style={{ marginBottom: "10px", marginTop: "-10px" }}
+            >
               {showHighscore ? "Highscores" : "Minesweeper"}
             </Typography>
             <List style={{ width: "100%", maxHeight: "384px", overflow: "auto" }} disablePadding>

@@ -35,7 +35,6 @@ export const getBoardGeometry = (boardSize: BoardSize) => {
     cellSize,
     numRows,
     numCols,
-    borderSize: Math.ceil(cellSize * 0.15),
     numBombs: Math.floor(MINE_DENSITY * numRows * numCols),
   }
 }

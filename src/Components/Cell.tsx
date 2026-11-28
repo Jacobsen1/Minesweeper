@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useEffect, useRef } from "react"
 import { Icon } from "@iconify/react"
 import mineIcon from "@iconify-icons/mdi/mine"
 import flagIcon from "@iconify-icons/dashicons/flag"
@@ -9,13 +9,16 @@ import { useAppDispatch, useAppStore } from "../Redux/store"
 interface CellProps {
   cell: Cell
   cellSize: number
-  borderSize: number
   /** The board's single tab stop (roving tabindex). */
   isActive: boolean
   /** Stable callbacks from the board, so memoization still works. */
   onFocusCell: (row: number, col: number) => void
   onMove: (row: number, col: number) => void
 }
+
+/** How long a finger must rest on a cell to flag it, and how far it may drift meanwhile. */
+const LONG_PRESS_MS = 400
+const LONG_PRESS_SLOP_PX = 10
 
 const ARROWS: Record<string, [number, number]> = {
   ArrowUp: [-1, 0],
@@ -36,7 +39,7 @@ const cellLabel = (cell: Cell) => {
   return `Row ${cell.row + 1}, column ${cell.col + 1}, ${state}`
 }
 
-const CellComp = ({ cell, cellSize, borderSize, isActive, onFocusCell, onMove }: CellProps) => {
+const CellComp = ({ cell, cellSize, isActive, onFocusCell, onMove }: CellProps) => {
   const dispatch = useAppDispatch()
   // Game state is only needed inside the handlers, so read it on demand instead of
   // subscribing every cell to the store.
@@ -45,11 +48,47 @@ const CellComp = ({ cell, cellSize, borderSize, isActive, onFocusCell, onMove }:
 
   const pos = { i: cell.row, j: cell.col }
   const pressed = cell.isOpened || cell.isDown
+  const borderSize = Math.ceil(cellSize * 0.15)
   const open = () => {
     if (isRunning()) dispatch(leftClick(pos))
   }
   const flag = () => {
     if (isRunning()) dispatch(toggleFlag(pos))
+  }
+
+  // Long-press to flag on touch screens: iOS Safari fires no contextmenu on long-press.
+  const longPress = useRef<{ timer: number; x: number; y: number } | null>(null)
+  // Set once a long-press has flagged, so the click or contextmenu that may follow
+  // the same touch does not open the cell or toggle the flag back.
+  const longPressed = useRef(false)
+  const cancelLongPress = () => {
+    if (longPress.current) clearTimeout(longPress.current.timer)
+    longPress.current = null
+  }
+  useEffect(() => cancelLongPress, [])
+  const onPointerDown = (e: React.PointerEvent) => {
+    longPressed.current = false
+    cancelLongPress()
+    if (e.pointerType !== "touch") return
+    const timer = window.setTimeout(() => {
+      longPress.current = null
+      longPressed.current = true
+      flag()
+    }, LONG_PRESS_MS)
+    longPress.current = { timer, x: e.clientX, y: e.clientY }
+  }
+  const onPointerMove = (e: React.PointerEvent) => {
+    const start = longPress.current
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > LONG_PRESS_SLOP_PX) cancelLongPress()
+  }
+  const onClick = () => {
+    if (longPressed.current) {
+      longPressed.current = false
+    } else if (store.getState().flagMode) {
+      flag()
+    } else {
+      open()
+    }
   }
   // Leave browser shortcuts such as Ctrl+F alone.
   const hasModifier = (e: React.KeyboardEvent) => e.ctrlKey || e.metaKey || e.altKey
@@ -86,7 +125,9 @@ const CellComp = ({ cell, cellSize, borderSize, isActive, onFocusCell, onMove }:
       data-opened={cell.isOpened}
       data-flagged={cell.hasFlag}
       style={{
-        fontSize: "35px",
+        fontSize: Math.min(35, Math.round(cellSize * 0.7)),
+        // No iOS callout menu on long-press.
+        WebkitTouchCallout: "none",
         lineHeight: cellSize + "px",
         display: "flex",
         alignItems: "center",
@@ -110,9 +151,14 @@ const CellComp = ({ cell, cellSize, borderSize, isActive, onFocusCell, onMove }:
       }}
       onContextMenu={(e) => {
         e.preventDefault()
-        flag()
+        // On Android the long-press that flagged (or is about to) also fires contextmenu.
+        if (!longPressed.current && !longPress.current) flag()
       }}
-      onClick={open}
+      onClick={onClick}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={cancelLongPress}
+      onPointerCancel={cancelLongPress}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onFocus={() => onFocusCell(cell.row, cell.col)}
