@@ -13,3 +13,6 @@ export const greyButtonSx = {
   backgroundColor: "#c7c7c7",
   "&:hover": { backgroundColor: "#b3b3b3" },
 }
+
+/** h2 titles: smaller on phones, MUI's default h2 size from the sm breakpoint up. */
+export const titleSx = { fontSize: { xs: "2.5rem", sm: "3.75rem" } }

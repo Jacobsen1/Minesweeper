@@ -15,14 +15,16 @@ import {
   toggleMenu,
 } from "../Redux/gameSlice"
 import { useAppDispatch, useAppSelector, useAppStore } from "../Redux/store"
-import { blueButtonSx } from "./styles"
+import { blueButtonSx, titleSx } from "./styles"
 Modal.setAppElement("#root")
 
 const customStyles = {
   content: {
-    width: "30vw",
+    // 30vw on desktop, at least 360 px, but never wider or taller than a phone screen.
+    width: "max(30vw, min(360px, 100vw - 32px))",
     maxWidth: "500px",
     height: "60vh",
+    maxHeight: "calc(100vh - 32px)",
     top: "50%",
     left: "50%",
     right: "auto",
@@ -33,7 +35,8 @@ const customStyles = {
   },
 }
 
-const iconStyle = { width: "60%", height: "100%" }
+// Capped in height so the username field and SUBMIT still fit on short screens.
+const iconStyle = { width: "60%", height: "100%", maxHeight: "25vh" }
 
 const submitButtonSx = {
   ...blueButtonSx,
@@ -90,7 +93,9 @@ export const PopupMenu = () => {
     >
       <Card style={{ width: "100%", height: "100%", textAlign: "center" }}>
         <CardContent>
-          <Typography variant="h2">{title}</Typography>
+          <Typography variant="h2" sx={titleSx}>
+            {title}
+          </Typography>
         </CardContent>
         {/* A form so Enter in the username field submits. */}
         <Stack

@@ -39,10 +39,11 @@ export const Game = () => {
   }, 1000)
 
   return (
-    <>
+    // A column filling the screen: the board area takes the space below the top bar.
+    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <PopupMenu />
       <TopBoard />
       <Board />
-    </>
+    </div>
   )
 }

@@ -24,6 +24,8 @@ export type GameState = {
   cells: Cell[][]
   menuIsOpen: boolean
   boardSize: BoardSize | -1
+  /** While on, clicking or tapping a cell toggles its flag instead of opening it. */
+  flagMode: boolean
 }
 
 type CellPosition = { i: number; j: number }
@@ -35,6 +37,7 @@ const initialState: GameState = {
   cells: [],
   menuIsOpen: false,
   boardSize: -1,
+  flagMode: false,
 }
 
 /** Deal a fresh board for the current board size and reset the timer and popup. */
@@ -131,11 +134,25 @@ const gameSlice = createSlice({
     setBoardSize(state, action: PayloadAction<BoardSize>) {
       state.boardSize = action.payload
     },
+
+    toggleFlagMode(state) {
+      state.flagMode = !state.flagMode
+    },
   },
 })
 
-export const { initGame, restartGame, leftClick, setIsDown, toggleFlag, tick, toggleMenu, setGameState, setBoardSize } =
-  gameSlice.actions
+export const {
+  initGame,
+  restartGame,
+  leftClick,
+  setIsDown,
+  toggleFlag,
+  tick,
+  toggleMenu,
+  setGameState,
+  setBoardSize,
+  toggleFlagMode,
+} = gameSlice.actions
 
 export const gameReducer = gameSlice.reducer
 
@@ -146,3 +163,4 @@ export const selectSeconds = (state: GameState) => state.elapsedSeconds % 60
 export const selectCells = (state: GameState) => state.cells
 export const selectMenuIsOpen = (state: GameState) => state.menuIsOpen
 export const selectBoardSize = (state: GameState) => state.boardSize
+export const selectFlagMode = (state: GameState) => state.flagMode
