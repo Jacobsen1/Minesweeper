@@ -88,3 +88,32 @@ test.describe("Gameplay", () => {
     await winGame(page)
   })
 })
+
+test.describe("Gameplay regressions", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/")
+  })
+
+  test("left click does not open a flagged empty cell", async ({ page }) => {
+    await startGame(page, "10 x 10", TOP_ROWS_MINES)
+    // (5, 5) has no neighbouring mines.
+    const target = cell(page, 5, 5)
+    await target.click({ button: "right" })
+    await expect(page.getByTestId("bombs-left")).toHaveText("Bombs left: 14")
+
+    await target.click()
+    await expect(target).toHaveAttribute("data-opened", "false")
+    await expect(target).toHaveAttribute("data-flagged", "true")
+    await expect(cells(page, true)).toHaveCount(0)
+  })
+
+  test("timer restarts when a new game is started from the menu", async ({ page }) => {
+    await startGame(page, "10 x 10")
+    await expect(page.getByTestId("timer")).toHaveText("Time: 00:02", { timeout: 5_000 })
+
+    await page.getByRole("button", { name: "MENU" }).click()
+    await startGame(page, "10 x 10")
+    await expect(page.getByTestId("timer")).toHaveText(/^Time: 00:0[0-1]$/)
+  })
+
+})
