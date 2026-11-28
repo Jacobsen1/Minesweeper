@@ -55,6 +55,9 @@ export const PopupMenu = () => {
   const [helperText, setHelperText] = useState("")
 
   const submit = () => {
+    // There is no username field after a loss; validating would leave an error behind
+    // that shows up under the field on the next win.
+    if (!won) return
     if (!(username.length > 0 && username.length < 16)) {
       setHelperText("Length must be between 0 and 16")
       return
