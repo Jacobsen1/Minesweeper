@@ -9,6 +9,8 @@ import { useAppDispatch } from "../Redux/store"
 import { HighscoreList } from "./HighscoreList"
 import { CollapseMenu } from "./CollapseMenu"
 import { blueButtonSx } from "./styles"
+// Imported (not from public/) so the URL points at this game's server, also in the game hub.
+import backgroundUrl from "../assets/minesweeperbg.jpg"
 
 type SubMenu = "play" | "highscores"
 
@@ -49,7 +51,7 @@ export const StartMenu = () => {
         alignItems: "center",
         justifyContent: "center",
         height: "100%",
-        backgroundImage: `url(${import.meta.env.BASE_URL}minesweeperbg.jpg)`,
+        backgroundImage: `url(${backgroundUrl})`,
       }}
     >
       <Card
