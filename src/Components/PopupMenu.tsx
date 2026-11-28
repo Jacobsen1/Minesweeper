@@ -50,6 +50,7 @@ export const PopupMenu = () => {
   const highscores = useHighscore()
   const menuIsOpen = useAppSelector(selectMenuIsOpen)
   const won = useAppSelector(selectGameState) === "won"
+  const title = won ? "You Win!" : "You Lost"
   const [username, setUsername] = useState("")
   const [helperText, setHelperText] = useState("")
 
@@ -79,12 +80,12 @@ export const PopupMenu = () => {
     <Modal
       isOpen={menuIsOpen}
       style={customStyles}
-      contentLabel={won ? "You Win!" : "You Lost"}
+      contentLabel={title}
       onRequestClose={() => dispatch(toggleMenu())}
     >
       <Card style={{ width: "100%", height: "100%", textAlign: "center" }}>
         <CardContent>
-          <Typography variant="h2">{won ? "You Win!" : "You Lost"}</Typography>
+          <Typography variant="h2">{title}</Typography>
         </CardContent>
         {/* A form so Enter in the username field submits. */}
         <Stack
