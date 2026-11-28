@@ -13,8 +13,6 @@ test.describe("Gameplay", () => {
 
   test("right click toggles a flag and updates the bomb counter", async ({ page }) => {
     await startGame(page, "10 x 10", TOP_ROWS_MINES)
-    // Use a numbered cell: the game currently opens flagged cells that have no
-    // neighbouring mines when they are left-clicked (pre-existing behaviour).
     const target = cell(page, 2, 5)
 
     await target.click({ button: "right" })
@@ -115,5 +113,4 @@ test.describe("Gameplay regressions", () => {
     await startGame(page, "10 x 10")
     await expect(page.getByTestId("timer")).toHaveText(/^Time: 00:0[0-1]$/)
   })
-
 })

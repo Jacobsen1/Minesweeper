@@ -31,7 +31,7 @@ Board: 10 x 10 with the 15 mines in row 0 and row 1, columns 0–4.
 3. **empty username is rejected** – SUBMIT without a name shows "Length must be between 0 and 16" and nothing is posted.
 4. **submit after winning** – the score is POSTed as `{ name, score: "mm:ss", gametype: 3 }`, a new game starts and the new score appears in the list.
 
-## Known issues (not covered)
+## 4. Regressions (`tests/gameplay.spec.ts`, "Gameplay regressions")
 
-- A flagged cell with zero neighbouring mines opens when it is left-clicked
-  (`GameReducer` `LeftClick` checks `neighborMineCount === 0` before the flag).
+1. **left click does not open a flagged empty cell** – a flagged cell with no neighbouring mines stays closed and flagged.
+2. **timer restarts when a new game is started from the menu** – MENU → PLAY starts the timer from 00:00 again.

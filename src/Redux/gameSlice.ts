@@ -37,10 +37,13 @@ const initialState: GameState = {
   boardSize: -1,
 }
 
+/** Deal a fresh board for the current board size and reset the timer and popup. */
 const newBoard = (state: GameState) => {
   const { numRows, numCols, numBombs } = getBoardGeometry(state.boardSize as BoardSize)
   state.cells = initBoard(numRows, numCols, numBombs)
   state.bombsLeft = numBombs
+  state.elapsedSeconds = 0
+  state.menuIsOpen = false
 }
 
 const loseGame = (state: GameState) => {
@@ -59,14 +62,13 @@ const gameSlice = createSlice({
 
     restartGame(state) {
       newBoard(state)
-      state.menuIsOpen = false
       state.gameState = "running"
-      state.elapsedSeconds = 0
     },
 
     leftClick(state, { payload: { i, j } }: PayloadAction<CellPosition>) {
       const cell = state.cells[i][j]
-      if ((!cell.isOpened && !cell.hasFlag) || cell.neighborMineCount === 0) {
+      if (cell.hasFlag) return
+      if (!cell.isOpened || cell.neighborMineCount === 0) {
         cell.isOpened = true
         if (cell.hasMine) {
           loseGame(state)
