@@ -56,37 +56,44 @@ const CellComp = ({ cell, cellSize, isActive, onFocusCell, onMove }: CellProps) 
     if (isRunning()) dispatch(toggleFlag(pos))
   }
 
-  // Long-press to flag on touch screens: iOS Safari fires no contextmenu on long-press.
+  // Long-press to flag on touch screens and with a pen: iOS Safari fires no
+  // contextmenu on long-press.
   const longPress = useRef<{ timer: number; x: number; y: number } | null>(null)
-  // Set once a long-press has flagged, so the click or contextmenu that may follow
-  // the same touch does not open the cell or toggle the flag back.
-  const longPressed = useRef(false)
+  // Set once a long-press has flagged, or was cancelled by the finger drifting, so
+  // the click or contextmenu that may still follow the same press does nothing.
+  const pressHandled = useRef(false)
   const cancelLongPress = () => {
     if (longPress.current) clearTimeout(longPress.current.timer)
     longPress.current = null
   }
   useEffect(() => cancelLongPress, [])
   const onPointerDown = (e: React.PointerEvent) => {
-    longPressed.current = false
+    pressHandled.current = false
     cancelLongPress()
-    if (e.pointerType !== "touch") return
+    if (e.pointerType === "mouse") return
     const timer = window.setTimeout(() => {
       longPress.current = null
-      longPressed.current = true
+      pressHandled.current = true
+      // A pen also sends mousedown, which pressed the cell; a pressed cell takes no flag.
+      if (isRunning()) dispatch(setIsDown({ ...pos, isDown: false }))
       flag()
     }, LONG_PRESS_MS)
     longPress.current = { timer, x: e.clientX, y: e.clientY }
   }
   const onPointerMove = (e: React.PointerEvent) => {
     const start = longPress.current
-    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > LONG_PRESS_SLOP_PX) cancelLongPress()
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > LONG_PRESS_SLOP_PX) {
+      cancelLongPress()
+      pressHandled.current = true
+    }
   }
   const onClick = () => {
-    if (longPressed.current) {
-      longPressed.current = false
-    } else if (store.getState().flagMode) {
+    if (pressHandled.current) {
+      pressHandled.current = false
+    } else if (store.getState().flagMode && !cell.isOpened) {
       flag()
     } else {
+      // Also chords on an opened number, in flag mode too.
       open()
     }
   }
@@ -151,8 +158,8 @@ const CellComp = ({ cell, cellSize, isActive, onFocusCell, onMove }: CellProps) 
       }}
       onContextMenu={(e) => {
         e.preventDefault()
-        // On Android the long-press that flagged (or is about to) also fires contextmenu.
-        if (!longPressed.current && !longPress.current) flag()
+        // On Android a long-press also fires contextmenu; the timer handles it.
+        if (!pressHandled.current && !longPress.current) flag()
       }}
       onClick={onClick}
       onPointerDown={onPointerDown}

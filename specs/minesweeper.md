@@ -52,8 +52,9 @@ Board: the same 10 x 10 mines, placed with `placeMines()` before the game is sta
 ## 6. Touch and phones (`tests/touch.spec.ts`, "phone" project: Pixel 7 with touch, 390 x 844)
 
 Board: the same 10 x 10 mines. Long-presses are real touch events sent through CDP.
+The app flags after 400 ms (`LONG_PRESS_MS`) and cancels when the finger drifts more than 10 px; the tests hold for 700 ms.
 
-1. **long-press flags** – holding a cell for 700 ms flags it without opening it; a second long-press removes the flag.
+1. **long-press flags** – a held touch flags the cell without opening it; a second long-press removes the flag.
 2. **moving cancels the long-press** – sliding the finger 30 px leaves the cell unflagged and closed.
 3. **a tap opens a cell**.
 4. **flag mode** – the "FLAG MODE" button (`aria-pressed`) makes a tap toggle a flag; turned off, a tap opens again.
@@ -61,3 +62,4 @@ Board: the same 10 x 10 mines. Long-presses are real touch events sent through C
 6. **16 x 30 scrolls inside the board area** – the page does not scroll sideways, the last column can be scrolled to and tapped.
 7. **start menu fits the screen** – the card and all its options are inside the viewport.
 8. **popups fit the screen** – the lose popup and its SUBMIT button are inside the viewport; a game won with flag mode can be submitted from the popup.
+9. **regressions** – a held touch that drifts 12 px (still a tap for the browser) neither flags nor opens; a pen long-press flags; in flag mode a tap on an opened number chords; the win popup fits a landscape phone (844 x 390).
