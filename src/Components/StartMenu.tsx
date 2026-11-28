@@ -66,6 +66,7 @@ export const StartMenu = () => {
         {showHighscore && (
           <IconButton
             aria-label="back"
+            autoFocus
             sx={{ position: "absolute", left: "0", top: "0" }}
             onClick={() => setShowHighscore(false)}
           >
@@ -84,6 +85,9 @@ export const StartMenu = () => {
                 SUB_MENUS.map(({ key, label }) => (
                   <Fragment key={key}>
                     <ListItemButton
+                      // These only mount when coming back from the highscores, so focus
+                      // returns to the sub-menu that was used.
+                      autoFocus={openMenu === key}
                       sx={{ ...blueButtonSx, height: "70px" }}
                       onClick={() => setOpenMenu((current) => (current === key ? null : key))}
                     >

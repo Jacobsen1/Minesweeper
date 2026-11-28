@@ -50,10 +50,14 @@ export const PopupMenu = () => {
   const highscores = useHighscore()
   const menuIsOpen = useAppSelector(selectMenuIsOpen)
   const won = useAppSelector(selectGameState) === "won"
+  const title = won ? "You Win!" : "You Lost"
   const [username, setUsername] = useState("")
   const [helperText, setHelperText] = useState("")
 
   const submit = () => {
+    // There is no username field after a loss; validating would leave an error behind
+    // that shows up under the field on the next win.
+    if (!won) return
     if (!(username.length > 0 && username.length < 16)) {
       setHelperText("Length must be between 0 and 16")
       return
@@ -76,12 +80,29 @@ export const PopupMenu = () => {
   }
 
   return (
-    <Modal isOpen={menuIsOpen} style={customStyles} onRequestClose={() => dispatch(toggleMenu())}>
+    <Modal
+      isOpen={menuIsOpen}
+      style={customStyles}
+      contentLabel={title}
+      // The popup is portalled outside .game-minesweeper; this class scopes its CSS.
+      portalClassName="ReactModalPortal game-minesweeper-modal"
+      onRequestClose={() => dispatch(toggleMenu())}
+    >
       <Card style={{ width: "100%", height: "100%", textAlign: "center" }}>
         <CardContent>
-          <Typography variant="h2">{won ? "You Win!" : "You Lost"}</Typography>
+          <Typography variant="h2">{title}</Typography>
         </CardContent>
-        <Stack direction="column" sx={{ justifyContent: "center", alignItems: "center" }}>
+        {/* A form so Enter in the username field submits. */}
+        <Stack
+          component="form"
+          noValidate
+          direction="column"
+          sx={{ justifyContent: "center", alignItems: "center" }}
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+        >
           {won ? <SentimentVerySatisfiedIcon style={iconStyle} /> : <SentimentVeryDissatisfiedIcon style={iconStyle} />}
           {won && (
             <TextField
@@ -96,7 +117,8 @@ export const PopupMenu = () => {
             />
           )}
 
-          <ListItemButton sx={submitButtonSx} onClick={submit}>
+          {/* Without the username field, focus the button so the popup is usable from the keyboard. */}
+          <ListItemButton sx={submitButtonSx} onClick={submit} autoFocus={!won}>
             <ListItemText primary="SUBMIT" />
           </ListItemButton>
         </Stack>
