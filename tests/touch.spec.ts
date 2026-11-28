@@ -172,3 +172,60 @@ test.describe("Touch", () => {
     await expect.poll(async () => (await storedScores(page)).map((s) => s.name)).toContain("thumbs")
   })
 })
+
+test.describe("Touch regressions", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/")
+  })
+
+  test("a held touch that drifts a little neither flags nor opens the cell", async ({ page }) => {
+    // 12 px is past the long-press slop but still a tap for the browser, which then
+    // sends a click on release.
+    await startGame(page, "10 x 10", TOP_ROWS_MINES)
+    const target = cell(page, 5, 5)
+    await longPress(page, target, { moveBy: 12, ms: 900 })
+    await expect(target).toHaveAttribute("data-flagged", "false")
+    await expect(cells(page, true)).toHaveCount(0)
+  })
+
+  test("a long-press with a pen flags the cell", async ({ page }) => {
+    await startGame(page, "10 x 10", TOP_ROWS_MINES)
+    const target = cell(page, 5, 5)
+    const { x, y } = await centre(target)
+    const cdp = await page.context().newCDPSession(page)
+    const pen = { x, y, button: "left", clickCount: 1, pointerType: "pen" } as const
+    await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...pen })
+    await page.waitForTimeout(700)
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...pen })
+    await expect(target).toHaveAttribute("data-flagged", "true")
+    await expect(cells(page, true)).toHaveCount(0)
+  })
+
+  test("in flag mode a tap on an opened number still chords", async ({ page }) => {
+    await startGame(page, "10 x 10", TOP_ROWS_MINES)
+    // (2, 0) touches the mines at (1, 0) and (1, 1).
+    await cell(page, 2, 0).tap()
+    await flagModeButton(page).tap()
+    await cell(page, 1, 0).tap()
+    await cell(page, 1, 1).tap()
+    await cell(page, 2, 0).tap()
+    await expect(cell(page, 3, 0)).toHaveAttribute("data-opened", "true")
+  })
+
+  test.describe("landscape", () => {
+    test.use({ viewport: { width: 844, height: 390 } })
+
+    test("the win popup's username field and SUBMIT fit the screen", async ({ page }) => {
+      await startGame(page, "10 x 10", TOP_ROWS_MINES)
+      await flagModeButton(page).tap()
+      for (const [r, c] of TOP_ROWS_MINES) await cell(page, r, c).tap()
+      const dialog = page.getByRole("dialog")
+      await expect(dialog.getByRole("heading", { name: "You Win!" })).toBeVisible({ timeout: 5_000 })
+      await expectInside(page, dialog)
+      const submit = dialog.getByRole("button", { name: "SUBMIT" })
+      await submit.scrollIntoViewIfNeeded()
+      await expectInside(page, dialog.getByLabel("Username"), dialog)
+      await expectInside(page, submit, dialog)
+    })
+  })
+})
