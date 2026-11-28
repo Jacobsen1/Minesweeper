@@ -23,6 +23,7 @@
     "@iconify-icons/dashicons": "^2.0.0",
     "@iconify-icons/mdi": "^2.0.0",
     "@iconify/react": "^6.0.4",
+    "@jacobsen1/game-hub-sdk": "0.1.0",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@reduxjs/toolkit": "^2.15.0",

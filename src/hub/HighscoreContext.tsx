@@ -1,8 +1,7 @@
+import { createLocalStorageStore, type HighscoreStore } from "@jacobsen1/game-hub-sdk"
 import { createContext, useContext, type ReactNode } from "react"
-import type { HighscoreStore } from "./contract"
-import { localStore } from "./localStore"
 
-const HighscoreContext = createContext<HighscoreStore>(localStore)
+const HighscoreContext = createContext<HighscoreStore>(createLocalStorageStore())
 
 /** Provides the HighscoreStore from the game hub, or the standalone localStorage one. */
 export const HighscoreProvider = ({ store, children }: { store: HighscoreStore; children: ReactNode }) => (

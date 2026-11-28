@@ -1,5 +1,5 @@
 import { formatTime } from "./GameLogic"
-import type { HighscoreStore, Score } from "./hub/contract"
+import type { HighscoreStore, Score } from "@jacobsen1/game-hub-sdk"
 
 /** Highscores are stored under this game id in the HighscoreStore. */
 export const GAME_ID = "minesweeper"
