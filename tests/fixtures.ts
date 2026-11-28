@@ -72,24 +72,28 @@ export async function openMenu(page: Page, name: "PLAY" | "HIGHSCORES") {
 }
 
 /**
- * Start a game with the given board size. When `mines` is given, the mines are placed
- * at those positions: the game draws `Math.random()` twice per mine (row, then column),
- * so we feed it a matching queue and fall back to the real implementation afterwards.
+ * Make the next game on a `label` board place its mines at `mines`: the game draws
+ * `Math.random()` twice per mine (row, then column), so we feed it a matching queue and
+ * fall back to the real implementation afterwards. Call it before starting the game.
  */
-export async function startGame(page: Page, label: BoardLabel, mines?: Array<[number, number]>) {
+export async function placeMines(page: Page, label: BoardLabel, mines: Array<[number, number]>) {
   const { numRows, numCols, numBombs } = boardGeometry(label)
-  await openMenu(page, "PLAY")
-  if (mines) {
-    if (mines.length !== numBombs) {
-      throw new Error(`${label} needs exactly ${numBombs} mines, got ${mines.length}`)
-    }
-    const queue = mines.flatMap(([r, c]) => [(r + 0.5) / numRows, (c + 0.5) / numCols])
-    await page.evaluate((values) => {
-      const original = Math.random
-      const pending = [...values]
-      Math.random = () => (pending.length > 0 ? pending.shift()! : original())
-    }, queue)
+  if (mines.length !== numBombs) {
+    throw new Error(`${label} needs exactly ${numBombs} mines, got ${mines.length}`)
   }
+  const queue = mines.flatMap(([r, c]) => [(r + 0.5) / numRows, (c + 0.5) / numCols])
+  await page.evaluate((values) => {
+    const original = Math.random
+    const pending = [...values]
+    Math.random = () => (pending.length > 0 ? pending.shift()! : original())
+  }, queue)
+}
+
+/** Start a game with the given board size, optionally with the mines at fixed positions. */
+export async function startGame(page: Page, label: BoardLabel, mines?: Array<[number, number]>) {
+  const { numRows, numCols } = boardGeometry(label)
+  await openMenu(page, "PLAY")
+  if (mines) await placeMines(page, label, mines)
   await page.getByRole("button", { name: label }).click()
   await expect(cells(page)).toHaveCount(numRows * numCols)
 }
