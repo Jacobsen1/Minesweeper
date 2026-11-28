@@ -44,3 +44,15 @@ CREATE TABLE highscore (
   gametype INT NOT NULL
 );
 ```
+
+## Game hub (Module Federation)
+
+Minesweeper is also a Module Federation remote for the game hub. `npm run build`
+emits `build/remoteEntry.js`, exposing `./mount` (a `mount(el, ctx)` function that
+returns an unmount function). `npm run preview` serves it with CORS on port 5002.
+Set `VITE_BASE` to publish under a sub-path.
+
+Highscores are stored through a `HighscoreStore` (`src/hub/contract.ts`): in the
+hub the hub's store is used, standalone they go to `localStorage`
+(`game-hub:highscore:minesweeper`). The Express/MySQL server in `src/server` is
+kept for later but is no longer used by the app.

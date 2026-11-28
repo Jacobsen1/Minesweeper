@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Check federation output for the game hub
+        run: test -f build/remoteEntry.js
       - uses: actions/upload-artifact@v7
         with:
           name: build

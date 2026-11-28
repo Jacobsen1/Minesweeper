@@ -9,6 +9,15 @@
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>Minesweeper</title>
+    <style>
+      /* Page-level styles for the standalone game only. They live here, not in the
+         bundled CSS, so they never apply inside the game hub. */
+      html, body, #root { height: 100%; margin: 0; }
+      ::-webkit-scrollbar { width: 20px; }
+      ::-webkit-scrollbar-track { box-shadow: inset 0 0 5px grey; }
+      ::-webkit-scrollbar-thumb { background: #c7c7c7; box-shadow: inset 0 0 5px grey; }
+      ::-webkit-scrollbar-thumb:hover { background: #b3b3b3; }
+    </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
