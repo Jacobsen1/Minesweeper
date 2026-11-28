@@ -149,3 +149,9 @@ for (const { label, viewport } of BADGE_CASES) {
     expect(overlapping).toBe(0)
   })
 }
+
+test("a ctx.daily with a date that is not YYYY-MM-DD is ignored", async ({ page }) => {
+  await openDaily(page, { date: "", seed: 5 })
+  await expect(page.getByRole("heading", { name: "Minesweeper" })).toBeVisible()
+  await expect(page.getByTestId("daily-badge")).toHaveCount(0)
+})
