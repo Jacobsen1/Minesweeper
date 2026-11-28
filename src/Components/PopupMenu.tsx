@@ -15,7 +15,7 @@ import {
   toggleMenu,
 } from "../Redux/gameSlice"
 import { useAppDispatch, useAppSelector, useAppStore } from "../Redux/store"
-import { blueButtonSx } from "./styles"
+import { blueButtonSx, titleSx } from "./styles"
 Modal.setAppElement("#root")
 
 const customStyles = {
@@ -93,7 +93,7 @@ export const PopupMenu = () => {
     >
       <Card style={{ width: "100%", height: "100%", textAlign: "center" }}>
         <CardContent>
-          <Typography variant="h2" sx={{ fontSize: { xs: "2.5rem", sm: undefined } }}>
+          <Typography variant="h2" sx={titleSx}>
             {title}
           </Typography>
         </CardContent>

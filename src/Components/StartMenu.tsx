@@ -8,7 +8,7 @@ import { setBoardSize, setGameState } from "../Redux/gameSlice"
 import { useAppDispatch } from "../Redux/store"
 import { HighscoreList } from "./HighscoreList"
 import { CollapseMenu } from "./CollapseMenu"
-import { blueButtonSx } from "./styles"
+import { blueButtonSx, titleSx } from "./styles"
 // Imported (not from public/) so the URL points at this game's server, also in the game hub.
 import backgroundUrl from "../assets/minesweeperbg.jpg"
 
@@ -80,7 +80,7 @@ export const StartMenu = () => {
           <Stack direction="column" sx={{ justifyContent: "center", alignItems: "center" }}>
             <Typography
               variant="h2"
-              sx={{ fontSize: { xs: "2.5rem", sm: undefined } }}
+              sx={titleSx}
               style={{ marginBottom: "10px", marginTop: "-10px" }}
             >
               {showHighscore ? "Highscores" : "Minesweeper"}

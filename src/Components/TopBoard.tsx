@@ -23,7 +23,8 @@ const topButtonSx = {
 
 // On phones the timer and bomb counter share the first row and the buttons get their own.
 const statusSx = { order: { xs: 1, sm: 0 } }
-const statusTextSx = { fontSize: { xs: "1.25rem", sm: undefined } }
+// Smaller than h5 on phones, MUI's default h5 size from the sm breakpoint up.
+const statusTextSx = { fontSize: { xs: "1.25rem", sm: "1.5rem" } }
 
 export const TopBoard = () => {
   const dispatch = useAppDispatch()
