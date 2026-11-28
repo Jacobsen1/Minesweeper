@@ -47,3 +47,4 @@ Board: the same 10 x 10 mines, placed with `placeMines()` before the game is sta
 5. **visible focus** and **one tab stop** for the board (roving tabindex).
 6. **highscores** – the back button gets focus, going back focuses HIGHSCORES.
 7. **accessible names** – grid/row/gridcell roles, names like "Row 3, column 1, 2 mines nearby".
+8. **regressions** – Space on a mine does not also press the lose popup's button; SUBMIT after a loss leaves no username error for the next win; the focused popup button has a visible outline.
